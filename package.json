@@ -1,0 +1,16 @@
+{
+    "description": "Inspect a public website's HTTP status, SEO metadata, JSON-LD, robots.txt, sitemap.xml and llms.txt as structured JSON.",
+    "engines": {
+        "node": ">=18"
+    },
+    "license": "MIT",
+    "name": "webmeta-inspector-api",
+    "private": true,
+    "scripts": {
+        "dev": "node --watch server.js",
+        "start": "node server.js",
+        "test": "node --test"
+    },
+    "type": "module",
+    "version": "1.0.0"
+}
