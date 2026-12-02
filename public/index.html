@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebMeta &amp; AI-Readiness Inspector API</title>
+  <meta name="description" content="Inspect a public website's status, SEO metadata, structured data, robots.txt, sitemap.xml and llms.txt as JSON.">
+  <style>
+    :root { color-scheme: light; font-family: Georgia, "Times New Roman", serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f7f3ea; color: #1d2521; }
+    main { max-width: 920px; margin: 0 auto; padding: 56px 22px 72px; }
+    .kicker { font: 700 12px/1.4 Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #8a5a12; }
+    h1 { font-size: clamp(38px, 7vw, 68px); line-height: .98; margin: 14px 0 18px; max-width: 760px; }
+    p { font-size: 19px; line-height: 1.55; max-width: 680px; }
+    form { display: flex; gap: 10px; margin: 34px 0 14px; flex-wrap: wrap; }
+    input { flex: 1 1 420px; padding: 15px 16px; border: 1px solid #26332c; border-radius: 4px; font: 16px Arial, sans-serif; background: #fffdf7; }
+    button { padding: 15px 22px; border: 1px solid #173f2c; border-radius: 4px; background: #173f2c; color: #fff; font: 700 15px Arial, sans-serif; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .examples { font: 14px Arial, sans-serif; color: #526159; }
+    .examples button { padding: 0; border: 0; background: none; color: #173f2c; text-decoration: underline; font-size: 14px; }
+    pre { margin-top: 28px; padding: 20px; overflow: auto; background: #17211c; color: #e9f2ec; border-radius: 6px; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 180px; white-space: pre-wrap; word-break: break-word; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="kicker">Developer utility</div>
+    <h1>WebMeta &amp; AI-Readiness Inspector</h1>
+    <p>Enter a public website URL to check its HTTP status, SEO and social metadata, JSON-LD structured data, <code>robots.txt</code>, <code>sitemap.xml</code>, and <code>llms.txt</code>.</p>
+
+    <form id="inspect-form">
+      <input id="url" type="url" value="https://example.com" aria-label="Website URL" required>
+      <button id="submit" type="submit">Inspect</button>
+    </form>
+    <div class="examples">
+      Try:
+      <button type="button" data-url="https://example.com">example.com</button>
+      ·
+      <button type="button" data-url="https://github.com">github.com</button>
+    </div>
+
+    <pre id="output">Results will appear here as JSON.</pre>
+  </main>
+
+  <script>
+    const form = document.querySelector("#inspect-form");
+    const input = document.querySelector("#url");
+    const button = document.querySelector("#submit");
+    const output = document.querySelector("#output");
+
+    async function inspect(url) {
+      button.disabled = true;
+      output.textContent = "Inspecting " + url + " …";
+      try {
+        const response = await fetch("/api/inspect?url=" + encodeURIComponent(url));
+        const data = await response.json();
+        output.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        output.textContent = JSON.stringify({ ok: false, error: String(error) }, null, 2);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      inspect(input.value.trim());
+    });
+
+    document.querySelectorAll("[data-url]").forEach((example) => {
+      example.addEventListener("click", () => {
+        input.value = example.dataset.url;
+        inspect(input.value);
+      });
+    });
+  </script>
+</body>
+</html>
