@@ -167,6 +167,7 @@ public/index.html    Demo page served at /
 server.js            Local Node.js server (demo page + API + /health)
 test/inspect.test.js Unit tests for URL normalization and HTML parsing
 vercel.json          Vercel function and CORS header configuration
+openapi.json         OpenAPI 3.0 specification for the API
 ```
 
 ## Notes and limits

@@ -1,0 +1,330 @@
+{
+    "components": {
+        "schemas": {
+            "ErrorResponse": {
+                "properties": {
+                    "error": {
+                        "properties": {
+                            "code": {
+                                "type": "string"
+                            },
+                            "message": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "code",
+                            "message"
+                        ],
+                        "type": "object"
+                    },
+                    "ok": {
+                        "example": false,
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "ok",
+                    "error"
+                ],
+                "type": "object"
+            },
+            "FileCheck": {
+                "properties": {
+                    "contentType": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "error": {
+                        "description": "Present only when the file check failed.",
+                        "type": "string"
+                    },
+                    "exists": {
+                        "description": "True when the file returned HTTP 200-399.",
+                        "type": "boolean"
+                    },
+                    "finalUrl": {
+                        "format": "uri",
+                        "type": "string"
+                    },
+                    "responseTimeMs": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "description": "HTTP status code, or null when the file could not be fetched.",
+                        "nullable": true,
+                        "type": "integer"
+                    },
+                    "url": {
+                        "format": "uri",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "url",
+                    "finalUrl",
+                    "status",
+                    "exists",
+                    "contentType",
+                    "responseTimeMs"
+                ],
+                "type": "object"
+            },
+            "InspectResponse": {
+                "properties": {
+                    "checkedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "contentType": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "files": {
+                        "properties": {
+                            "llmsTxt": {
+                                "$ref": "#/components/schemas/FileCheck"
+                            },
+                            "robotsTxt": {
+                                "$ref": "#/components/schemas/FileCheck"
+                            },
+                            "sitemapXml": {
+                                "$ref": "#/components/schemas/FileCheck"
+                            }
+                        },
+                        "required": [
+                            "robotsTxt",
+                            "sitemapXml",
+                            "llmsTxt"
+                        ],
+                        "type": "object"
+                    },
+                    "finalUrl": {
+                        "description": "URL after following up to 5 redirects.",
+                        "format": "uri",
+                        "type": "string"
+                    },
+                    "jsonLd": {
+                        "description": "Every parsed application/ld+json object found on the page.",
+                        "items": {
+                            "additionalProperties": true,
+                            "type": "object"
+                        },
+                        "type": "array"
+                    },
+                    "ok": {
+                        "description": "True when the final HTTP status is 200-399.",
+                        "type": "boolean"
+                    },
+                    "openGraph": {
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "description": "All og:* meta tags, keyed by property.",
+                        "type": "object"
+                    },
+                    "redirected": {
+                        "type": "boolean"
+                    },
+                    "responseTimeMs": {
+                        "description": "Time to fetch the page, including redirects, in milliseconds.",
+                        "type": "integer"
+                    },
+                    "seo": {
+                        "properties": {
+                            "canonical": {
+                                "nullable": true,
+                                "type": "string"
+                            },
+                            "description": {
+                                "nullable": true,
+                                "type": "string"
+                            },
+                            "h1": {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": "array"
+                            },
+                            "h1Count": {
+                                "type": "integer"
+                            },
+                            "title": {
+                                "nullable": true,
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "title",
+                            "description",
+                            "canonical",
+                            "h1Count",
+                            "h1"
+                        ],
+                        "type": "object"
+                    },
+                    "status": {
+                        "description": "Final HTTP status code after redirects.",
+                        "type": "integer"
+                    },
+                    "twitter": {
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "description": "All twitter:* meta tags, keyed by name.",
+                        "type": "object"
+                    },
+                    "url": {
+                        "description": "Normalized requested URL.",
+                        "format": "uri",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "ok",
+                    "url",
+                    "status",
+                    "finalUrl",
+                    "redirected",
+                    "responseTimeMs",
+                    "contentType",
+                    "seo",
+                    "openGraph",
+                    "twitter",
+                    "jsonLd",
+                    "files",
+                    "checkedAt"
+                ],
+                "type": "object"
+            }
+        }
+    },
+    "info": {
+        "description": "Fast JSON API to inspect any public website's HTTP status, SEO metadata, OpenGraph tags, JSON-LD schema, robots.txt, sitemap.xml, and llms.txt.",
+        "license": {
+            "name": "MIT"
+        },
+        "title": "WebMeta & AI-Readiness Inspector",
+        "version": "1.0.0"
+    },
+    "openapi": "3.0.3",
+    "paths": {
+        "/api/inspect": {
+            "get": {
+                "description": "Fetches a public website URL and returns its HTTP status, final redirected URL, response time, core SEO and social metadata, parsed JSON-LD structured data, and robots.txt / sitemap.xml / llms.txt checks as structured JSON.",
+                "operationId": "inspectWebsite",
+                "parameters": [
+                    {
+                        "description": "Public website URL to inspect. The scheme may be omitted (example.com is treated as https://example.com). Local, private, and reserved addresses are rejected.",
+                        "in": "query",
+                        "name": "url",
+                        "required": true,
+                        "schema": {
+                            "example": "https://example.com",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "checkedAt": "2026-12-02T13:22:07.123Z",
+                                    "contentType": "text/html; charset=utf-8",
+                                    "files": {
+                                        "llmsTxt": {
+                                            "contentType": "text/html; charset=utf-8",
+                                            "exists": false,
+                                            "finalUrl": "https://example.com/llms.txt",
+                                            "responseTimeMs": 90,
+                                            "status": 404,
+                                            "url": "https://example.com/llms.txt"
+                                        },
+                                        "robotsTxt": {
+                                            "contentType": "text/html; charset=utf-8",
+                                            "exists": false,
+                                            "finalUrl": "https://example.com/robots.txt",
+                                            "responseTimeMs": 92,
+                                            "status": 404,
+                                            "url": "https://example.com/robots.txt"
+                                        },
+                                        "sitemapXml": {
+                                            "contentType": "text/html; charset=utf-8",
+                                            "exists": false,
+                                            "finalUrl": "https://example.com/sitemap.xml",
+                                            "responseTimeMs": 88,
+                                            "status": 404,
+                                            "url": "https://example.com/sitemap.xml"
+                                        }
+                                    },
+                                    "finalUrl": "https://example.com/",
+                                    "jsonLd": [],
+                                    "ok": true,
+                                    "openGraph": {},
+                                    "redirected": false,
+                                    "responseTimeMs": 184,
+                                    "seo": {
+                                        "canonical": null,
+                                        "description": null,
+                                        "h1": [],
+                                        "h1Count": 0,
+                                        "title": "Example Domain"
+                                    },
+                                    "status": 200,
+                                    "twitter": {},
+                                    "url": "https://example.com/"
+                                },
+                                "schema": {
+                                    "$ref": "#/components/schemas/InspectResponse"
+                                }
+                            }
+                        },
+                        "description": "Inspection result for the requested website."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "error": {
+                                        "code": "bad_request",
+                                        "message": "Missing required query parameter: url"
+                                    },
+                                    "ok": false
+                                },
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Missing or invalid URL, unsupported scheme, or a local/private address."
+                    },
+                    "502": {
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "error": {
+                                        "code": "fetch_failed",
+                                        "message": "Could not fetch URL: https://example.com/"
+                                    },
+                                    "ok": false
+                                },
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "The target site could not be resolved, fetched, or redirected safely."
+                    }
+                },
+                "summary": "Inspect a public website"
+            }
+        }
+    },
+    "servers": [
+        {
+            "description": "Production",
+            "url": "https://webmeta-inspector-api.vercel.app"
+        }
+    ]
+}
